@@ -1,5 +1,25 @@
 # KORVUS Duel Lab
 
+[**Abrir o simulador**](https://amaralzinhocraft.github.io/KORVUS-Duel-Lab/) · [Primeira contribuição](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/1) · [Guia de contribuição](CONTRIBUTING.md)
+
+**Um ponto de dano faz diferença?** No duelo de Faísca contra Basalto, passar de 25 para 26 não muda a quantidade de vitórias. Passar de 26 para 27 rende 759 vitórias a mais para Faísca.
+
+| Dano de Faísca | Vitórias em 5.000 duelos | Taxa |
+| --- | ---: | ---: |
+| 25 | 2.874 | 57,48% |
+| 26 | 2.874 | 57,48% |
+| 27 | 3.633 | 72,66% |
+
+Com 400 de vida, Basalto resiste a 15 golpes normais de 26. Com 27 de dano por golpe, o total chega a 405. Experimente os dois botões no início da página para reproduzir os resultados com a semente 42.
+
+## Onde ajudar
+
+- [Inverter os lados](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/1) — HTML, JavaScript e acessibilidade.
+- [Gráfico de dano](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/2) — visualização de dados.
+- [Salvar cenários em JSON](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/3) — validação e testes.
+
+## Uso offline
+
 Simulador de duelos para quem está ajustando personagens. Funciona offline, sem instalação. Inclui exportação de atributos em Luau para protótipos no Roblox.
 
 ## Experimente

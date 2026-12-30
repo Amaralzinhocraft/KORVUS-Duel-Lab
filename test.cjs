@@ -13,4 +13,13 @@ assert.equal(duel({damage:1,hp:100},{hp:61,damage:1}).A,100)
 assert.deepEqual(duel({crit:30}),duel({crit:30}))
 assert.throws(()=>duel({ms:0}))
 assert.throws(()=>run(f,f,10,0))
-console.log('10 verificações passaram')
+
+// Regression fixture for the two examples shown on the landing page.
+const basalt = {hp:400,damage:31,ms:990,crit:13,dodge:4}
+for (const [damage, wins] of [[25,2874],[26,2874],[27,3633]]) {
+  const spark = {hp:285,damage,ms:600,crit:9,dodge:12}
+  const result = run(spark,basalt,5000,42)
+  assert.equal(result.A,wins)
+  assert.equal(result.A+result.B+result.draw,5000)
+}
+console.log('16 verificações passaram')
