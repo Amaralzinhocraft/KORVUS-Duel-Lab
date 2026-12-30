@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KORVUS • Duel Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101321;color:#edf2ff;font:16px system-ui}main{max-width:940px;margin:auto;padding:32px 5%}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #373d55;padding-bottom:20px;letter-spacing:3px;font:bold 15px monospace}h1{font-size:clamp(30px,5vw,54px);margin:30px 0 4px;letter-spacing:-.05em}p,small,label{color:#b9bfd6;line-height:1.5}p{margin:5px 0 22px}.grid,.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}fieldset,section{min-width:0;margin:0;padding:18px;border-radius:15px;background:#1b2034;border:1px solid #363e58}fieldset{border-top:3px solid var(--h)}b,output{color:#76f2cc}label{display:block;font-size:14px}input,button{border:1px solid #424a65;padding:10px;font:inherit;background:#101523;color:white;border-radius:8px;width:100%;margin-top:5px;min-width:0}input:focus{outline:2px solid #a796ff}fieldset>input{font-size:22px;font-weight:700;color:var(--h);margin:0 0 14px}button{cursor:pointer;background:#afa0ff;color:#17122b;font-weight:700;width:auto}button:hover{filter:brightness(1.13)}.alt{background:#242b43;color:#eee}section{margin:18px 0}#bar{display:flex;height:22px;overflow:hidden;border-radius:5px;background:#747c91;margin:18px 0}.pct{font-size:26px;font-weight:bold}.line{flex-wrap:wrap}.line label{flex:1;min-width:95px}.options{margin:15px 0;align-items:end}#report{line-height:1.6}#code{white-space:pre-wrap;word-break:break-word;color:#abf0df}summary{cursor:pointer}a{color:#c2afff}@media(max-width:630px){.grid{grid-template-columns:1fr}main{padding:18px 4%}.pct{font-size:19px}}
+</style><main>
+<header><b>◈ KORVUS</b><span>DUEL LAB　 /　 0.1</span></header>
+<h1>Quem leva o duelo?</h1><p>Compare dois lutadores e teste um ajuste antes de mudar o jogo. Tudo roda no seu navegador.</p>
+<form id="lab"><div class="grid" id="fighters"></div>
+<div class="line options"><label>Simulações<input id="n" type="number" required min="100" max="20000" value="5000"></label><label>Semente<input id="seed" type="number" required min="1" max="4294967295" value="42"></label><button>Simular duelos</button><button class="alt" type="button" id="reset">Restaurar</button></div></form>
+<section aria-live="polite"><div class="line"><b>ÚLTIMA SIMULAÇÃO</b><small id="status"></small></div><div id="bar"><div style="background:#76f2cc" id="ba"></div><div style="flex:1"></div><div style="background:#b29aff" id="bb"></div></div><div class="line" id="scores"></div><p id="report"></p><div class="line"><button class="alt" id="pin">Fixar para comparar</button><button class="alt" id="csv">Baixar CSV</button></div><p id="delta"></p></section>
+<details><summary>Ver atributos da última simulação em Luau</summary><pre id="code"></pre><small>Valores de exemplo para um ModuleScript. Adapte os nomes e unidades ao seu jogo.</small></details>
+<section><b>Como interpretar</b><p>Ambos atacam no instante zero e repetem o golpe no intervalo definido. O alvo pode esquivar. Um crítico dobra o dano. Golpes simultâneos contam juntos. Nocaute duplo e limite de 60 segundos sem vencedor contam como empate.</p><small>Resultados estimados para esse modelo simples. Movimento, defesa, habilidades e decisões humanas ficam de fora. A mesma semente e os mesmos atributos reproduzem o resultado.</small></section></main>
+<script id="engine">
+function simulate(a,b,n,seed){
+ for(const f of [a,b])for(const [key,min,max] of [['hp',1,100000],['damage',1,10000],['ms',100,10000],['crit',0,100],['dodge',0,100]]){
+  if(!Number.isInteger(f[key])||f[key]<min||f[key]>max)throw Error(key)
+ }
+ if(!Number.isInteger(n)||n<1||n>20000||!Number.isInteger(seed)||seed<1||seed>4294967295)throw Error('n/seed')
+ let state=seed
+ function random(){state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296*100}
+ function hit(x,y){let miss=random()<y.dodge,crit=random()<x.crit;return miss?0:x.damage*(crit?2:1)}
+ let A=0,B=0,time=0,timeout=0
+ for(let i=0;i<n;i++){
+  let x=a.hp,y=b.hp,ta=0,tb=0
+  while(true){
+   let t=Math.min(ta,tb)
+   if(t>60000){time+=60000;timeout++;break}
+   if(t===ta){y-=hit(a,b);ta+=a.ms}
+   if(t===tb){x-=hit(b,a);tb+=b.ms}
+   if(x<=0||y<=0){A+=+(x>0);B+=+(y>0);time+=t;break}
+  }
+ }
+ return {A,B,draw:n-A-B,timeout,seconds:time/n/1000}
+}
+</script>
+<script>
+const $=id=>document.getElementById(id)
+const keys=['hp','damage','ms','crit','dodge'],labels=['Vida','Dano','Intervalo (ms)','Crítico (%)','Esquiva (%)']
+const colors=['#76f2cc','#b29aff']
+for(let j=0;j<2;j++){
+ let f=document.createElement('fieldset');f.style.setProperty('--h',colors[j])
+ let init=j?[400,31,990,13,4]:[285,25,600,9,12]
+ f.innerHTML='<input aria-label="Nome '+(j?'B':'A')+'" maxlength="22" id="name'+j+'" value="'+(j?'B • Basalto':'A • Faísca')+'"><div class="fields">'+keys.map((k,i)=>'<label>'+labels[i]+'<input required type="number" id="'+k+j+'" min="'+[1,1,100,0,0][i]+'" max="'+[100000,10000,10000,100,100][i]+'" value="'+init[i]+'"></label>').join('')+'</div>'
+ $('fighters').append(f)
+}
+let last,base
+function show(){
+ let n=+$('n').value,seed=+$('seed').value
+ let fighters=[0,1].map(j=>Object.fromEntries(keys.map(k=>[k,+$(k+j).value])))
+ let r=simulate(...fighters,n,seed),names=[0,1].map(j=>$('name'+j).value.trim()||'AB'[j])
+ let pct=x=>(100*x/n).toFixed(1).replace('.',',')+'%'
+ last={fighters,n,seed,r,names}
+ $('status').textContent=n+' duelos • semente '+seed
+ $('ba').style.width=100*r.A/n+'%';$('bb').style.width=100*r.B/n+'%'
+ $('scores').replaceChildren()
+ for(const [title,x,c] of [[names[0],r.A,colors[0]],['Empates',r.draw,'#bbc1d9'],[names[1],r.B,colors[1]]]){
+  let span=document.createElement('span');span.className='pct';span.style.color=c;span.textContent=title+' '+pct(x);$('scores').append(span)
+ }
+ $('report').textContent='Duração média de '+r.seconds.toFixed(2)+' s. '+r.timeout+' por tempo e '+(r.draw-r.timeout)+' nocautes duplos.'
+ $('code').textContent='return {\n'+fighters.map((f,i)=>'  '+ 'AB'[i]+' = { '+keys.map(k=>k+' = '+f[k]).join(', ')+' },').join('\n')+'\n}'
+ compare()
+}
+function compare(){
+ $('delta').textContent=base?'Vitórias do lado A em relação à referência ('+base.names[0]+' × '+base.names[1]+') variaram '+(100*(last.r.A/last.n-base.r.A/base.n)).toFixed(2)+' pontos percentuais.':''
+}
+$('lab').onsubmit=e=>{e.preventDefault();show()}
+$('lab').oninput=()=>{$('status').textContent='Edição pendente • simule novamente'}
+$('reset').onclick=()=>{base=null;$('lab').reset();show()}
+$('pin').onclick=()=>{base=last;compare()}
+$('csv').onclick=()=>{
+ let rows=[['cenario','lado',...keys,'n','semente','vitorias','empates','por_tempo','media_s']]
+ for(let [id,data] of [['base',base],['atual',last]])if(data)data.fighters.forEach((f,j)=>rows.push([id,'AB'[j],...keys.map(k=>f[k]),data.n,data.seed,data.r['AB'[j]],data.r.draw,data.r.timeout,data.r.seconds]))
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(x=>x.join(';')).join('\r\n')],{type:'text/csv'}));a.download='duelos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+show()
+</script></html>
