@@ -1,8 +1,18 @@
-# KORVUS DevTools · Duel Lab 0.6
+# KORVUS DevTools · Duel Lab 0.7
 
 Painel de balanceamento de jogos para testar decisões de combate, progressão e economia antes de mudar o código do jogo.
 
 [**Abrir o simulador**](https://korvus-devtools-lab.convivialmarmalade32.chatgpt.site/) · [GitHub](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab) · [Guia de contribuição](CONTRIBUTING.md) · [English](#english)
+
+## Arena Korvmon
+
+Na aba **Arena**, os oito campeões usam atributos fictícios e editáveis. Cada rodada simula os 28 pares, com 500 lutas por par. Linhas e colunas opostas compartilham as mesmas lutas. Para reproduzir a sequência aleatória, **Abrir duelo** conserva a ordem original dos lutadores. O CSV inclui os atributos, os placares e a semente de cada par.
+
+1. Com a semente 42 e os exemplos originais, selecione Voltrix contra Farolho. O placar fica em 249 a 251.
+2. Clique em **Fixar referência**. Na classificação, selecione um campeão e ajuste o dano. Compare a mudança em pontos percentuais mantendo a mesma semente. Cada percentual mede os pontos conquistados sobre 3.500 possíveis, com meio ponto por empate.
+3. A Copa sorteia a chave usando a semente da rodada. Cada série tem três lutas. Em caso de igualdade de vitórias, o sorteio reproduzível decide a vaga. Selecione uma série para rever sua primeira luta.
+
+Os atributos ficam no navegador quando o armazenamento local está disponível. A referência vale apenas na sessão atual. O botão **Restaurar exemplos** substitui as edições após confirmação.
 
 ## Primeiro experimento
 

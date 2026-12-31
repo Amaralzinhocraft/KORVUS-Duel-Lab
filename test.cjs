@@ -68,3 +68,28 @@ run({...f,ms:990,dodge:100},{...f,ms:990,dodge:100},1,42,timeLog)
 assert.equal(timeLog.at(-1).attacks.length,0)
 assert.equal(timeLog.at(-1).t,60000)
 console.log('Replay checks passed')
+const {league,cup}=require('node:vm').runInNewContext(engine+'\n({league,cup})')
+const roster=Array.from({length:8},(_,i)=>({...f,damage:40+i*3,crit:15}))
+const standings=league(roster,42)
+assert.equal(standings.points.reduce((a,b)=>a+b),14000)
+for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+ const m=standings.grid[i][j]
+ if(i===j){assert.equal(m,null);continue}
+ assert.equal(m.wins+m.losses+m.draw,500)
+ assert.equal(m.wins,standings.grid[j][i].losses)
+ if(i<j)assert.equal(run(roster[i],roster[j],500,m.key).A,m.wins)
+}
+for(const seed of [1,42,4294967295]){
+ const rounds=cup(roster,seed)
+ assert.deepEqual(rounds,cup(roster,seed))
+ assert.equal(rounds.map(r=>r.length).join(),'4,2,1')
+ assert.equal(new Set(rounds[0].flatMap(m=>[m.i,m.j])).size,8)
+ rounds.forEach((round,k)=>round.forEach((m,p)=>{
+  assert.equal(m.A+m.B+m.draw,3)
+  if(m.A!==m.B)assert.equal(m.winner,m.A>m.B?m.i:m.j)
+  if(k)assert.equal(rounds[k-1][p*2].winner,m.i)
+  if(k)assert.equal(rounds[k-1][p*2+1].winner,m.j)
+ }))
+}
+assert(cup(Array(8).fill(f),42).flat().every(m=>m.draw===3))
+console.log('Arena checks passed')

@@ -86,6 +86,24 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding:18px 0 28px;flex
 #chart button{max-width:100%}
 @media(max-width:430px){.ring{width:98px}.ring strong{font-size:17px}.config{gap:7px}.config input{padding:8px 5px}.intro .actions{gap:4px}.intro .actions button{font-size:13px}.metrics small{min-height:34px}.wrap{padding-bottom:3px}}
 #life .track{margin:7px 0 20px;height:10px}#life b{overflow-wrap:anywhere}#life small{white-space:nowrap}#cursor{--h:var(--gold);margin:10px 0}#moves{white-space:pre-line;min-height:6em;background:var(--bg);border-radius:10px;padding:12px;margin-bottom:16px;line-height:1.5}
+#arenaSeed{width:118px}.arenaGrid{display:grid;grid-template-columns:2.15fr 1fr;gap:16px}
+.scrollGrid{overflow-x:auto}#matrix{width:100%;border-spacing:4px;font-size:13px}#matrix th{text-align:left;font-weight:600}#matrix thead th{text-align:center;color:var(--soft);font-size:12px}#matrix td{text-align:center;color:#636973}
+#matrix button{width:100%;padding:5px;border-radius:6px;min-height:40px;font-size:13px;border-color:transparent}
+#matrix button:hover,#matrix button[aria-pressed=true]{border-color:white}
+#matrix tbody th,#matrix thead th:first-child{position:sticky;left:0;background:var(--surface);padding-right:7px}
+.scale{margin:12px 0 18px}.scale div{flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,#625297,#292d37,#508249)}
+#pairInfo{background:#0e1116;padding:15px;border-radius:12px}#pairInfo small,#rosterStatus{display:block;margin-top:7px}
+#standings button{width:100%;display:grid;grid-template-columns:22px 1fr auto;gap:5px 10px;text-align:left;background:transparent;border:0;padding:9px 4px}
+#standings button:hover,.match:hover{background:#242a33}#standings .track{grid-column:2/4;height:4px}#standings .track div{background:var(--a)}
+#bracket{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}#bracket section{display:flex;flex-direction:column;gap:12px}
+#bracket section>div{flex:1;display:flex;align-items:center}.match{width:100%;align-items:stretch;flex-direction:column;background:#101318;position:relative;color:var(--soft)}
+.match .row{flex-wrap:nowrap}.match strong,#champion{color:var(--a)}.match em{font-size:12px;color:var(--gold)}
+#bracket section+section button:before{content:'';width:25px;height:1px;background:#515968;position:absolute;left:-26px;top:50%}
+#editStats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+@media(max-width:1100px){.arenaGrid{grid-template-columns:1fr}#standings{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}}
+@media(max-width:670px){#bracket,#standings{grid-template-columns:1fr}#bracket section+section button:before{display:none}#arenaSeed{width:100px}#arena .intro .actions>*{flex:0 1 auto}#arena .intro label{padding:0;font-size:12px}#arena .intro .actions{gap:7px}#tools{display:grid;grid-template-columns:repeat(3,1fr)}#tools button{min-height:34px;padding:4px}}
+#matrix td button{color:#fff}#standings .change{grid-column:2/4;text-align:right;font-size:12px}#standings .change.up{color:var(--a)}#standings .change.down{color:var(--b)}#standings .change:empty{display:none}
+#compareNote{font-size:13px;color:var(--soft);margin:12px 0}
 </style></head>
 <body>
 <header><div class="wrap row">
@@ -122,8 +140,25 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding:18px 0 28px;flex
 <div id="other" hidden><div class="intro"><h1 id="heading"></h1><p id="help"></p></div>
 <div class="mainGrid"><section class="panel"><div id="controls"></div><div class="actions spaced"><button id="defaults" data-i="undo">Restaurar exemplo</button><button id="calcCSV" data-i="download">Baixar CSV</button></div></section>
 <section class="panel" aria-live="polite"><small id="resultName"></small><output id="answer"></output><p id="why"></p><h2 id="sampleTitle"></h2><div id="samples"></div></section></div></div>
+<section hidden id="arena">
+ <div class="intro row"><div><h1>Arena Korvmon</h1><p>Oito campeões com atributos de exemplo. Edite os valores para testar seu balanceamento.</p></div>
+ <div class="actions"><label for="arenaSeed">Semente</label><input id="arenaSeed" type="number" required min="1" max="4294967295" value="42"><button id="reroll" class="primary">Nova rodada</button></div></div>
+ <div class="arenaGrid">
+ <section class="panel">
+  <div class="row"><h2>Matriz de confrontos</h2><button id="matrixCSV" class="compact">Baixar CSV</button></div>
+  <p class="sub">Vitórias da linha contra a coluna em 500 duelos por par. Selecione um resultado para investigar.</p>
+  <div class="scrollGrid"><table id="matrix"></table></div>
+  <div class="row scale"><small>Menos vitórias</small><div></div><small>Mais vitórias</small></div>
+  <div id="pairInfo" aria-live="polite"></div>
+ </section>
+ <section class="panel"><h2>Classificação geral</h2><p class="sub">Vitória vale um ponto e empate vale meio. Clique em um campeão para editar.</p><div class="actions"><button id="freezeTeam" class="compact">Fixar referência</button><button id="clearTeam" hidden class="compact">Desafixar</button></div><div id="compareNote" role="status"></div><div id="standings"></div><div class="actions spaced"><button id="restoreRoster" class="compact">Restaurar exemplos</button></div><small id="rosterStatus"></small></section>
+ </div>
+ <section class="panel spaced"><div class="row"><h2>Copa dos oito</h2><b id="champion"></b></div>
+ <p class="sub">Três lutas por confronto. Avança quem vencer mais. Em caso de igualdade, a semente decide o sorteio. Selecione uma série para ver os detalhes.</p>
+ <div id="bracket"></div></section>
+</section>
 </main>
-<footer class="row"><span>KORVUS DevTools · v0.6</span><div class="actions"><a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab">GitHub</a> · <a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues">Contribuir</a></div></footer>
+<footer class="row"><span>KORVUS DevTools · v0.7</span><div class="actions"><a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab">GitHub</a> · <a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues">Contribuir</a></div></footer>
 <dialog id="modal" aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button id="close" class="square" aria-label="Fechar" data-i="close"></button></div><div id="dialogBody"></div></dialog>
 <script id="engine">
 function damageStep(hp,damage,ms){
@@ -154,10 +189,49 @@ function simulate(a,b,n,seed,trace){
  }
  return {A,B,draw:n-A-B,timeout,seconds:time/n/1000}
 }
+function league(roster,seed,count=500){
+ const grid=roster.map(()=>Array(8).fill(null)),points=roster.map(()=>0)
+ let closest=null,largest=null
+ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+  const key=(seed-1+i*8+j)%4294967295+1
+  const {A,B,draw}=simulate(roster[i],roster[j],count,key)
+  grid[i][j]={wins:A,losses:B,draw,key}
+  grid[j][i]={wins:B,losses:A,draw,key}
+  points[i]+=A+draw/2
+  points[j]+=B+draw/2
+  const pair={i,j,gap:Math.abs(A-B)}
+  if(!closest||pair.gap<closest.gap)closest=pair
+  if(!largest||pair.gap>largest.gap)largest=pair
+ }
+ return {grid,points,closest,largest,count}
+}
+function cup(roster,seed){
+ let state=seed
+ function roll(){state=(Math.imul(1664525,state)+1013904223)>>>0;return state}
+ let ids=roster.map((_,i)=>i)
+ for(let i=7;i>0;i--){
+  const j=Math.floor(roll()/4294967296*(i+1))
+  ;[ids[i],ids[j]]=[ids[j],ids[i]]
+ }
+ const rounds=[]
+ while(ids.length>1){
+  const round=[]
+  for(let k=0;k<ids.length;k+=2){
+   const i=ids[k],j=ids[k+1],key=roll()||1
+   const {A,B,draw}=simulate(roster[i],roster[j],3,key)
+   const winner=A===B?(roll()<2147483648?i:j):A>B?i:j
+   round.push({i,j,A,B,draw,winner,key})
+  }
+  rounds.push(round)
+  ids=round.map(m=>m.winner)
+ }
+ return rounds
+}
 </script>
 <script>
 const $=id=>document.getElementById(id)
 const icons={
+ Arena:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  Duelo:'M3 3l5 1 13 14-3 3L4 8zM14 20l6-6M4 14l6 6M3 21l6-6M14 9l5-5 2-1-1 5-4 4',
  Economia:'M3 7h18v13H3zM3 7l14-4v4M21 11h-6v5h6',
  Loot:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5',
@@ -582,10 +656,13 @@ const tools=[
   return ['Pontuação esperada de A',fmt(expected*100)+'%',[row('Vitória de A',1),row('Empate',.5),row('Vitória de B',0)].join('\n')]
  }]
 ]
+tools.push(['Arena'])
 function selectTool(i){
  $('duel').hidden=i!==0
- $('other').hidden=i===0
+ $('other').hidden=i===0||i===5
+ $('arena').hidden=i!==5
  Array.from($('tools').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ if(i===5)return initArena()
  if(!i)return
  const [name,title,help,fields,calc]=tools[i]
  $('heading').textContent=title
@@ -631,6 +708,123 @@ function selectTool(i){
  $('defaults').onclick=()=>{delete tools[i].saved;selectTool(i)}
  inputs.forEach(el=>el.oninput=update)
  update()
+}
+const rosterNames=['Korvus','Mikuro','Folhoice','Voltrix','Sombrilho','Farolho','Fornalho','Menir']
+const starting=[[330,32,790,17,8],[275,19,420,8,16],[352,31,740,8,8],[297,28,620,16,10],[315,34,800,13,12],[388,40,1020,9,5],[365,46,1090,14,4],[435,37,1070,6,3]]
+const rosterKey='korvus.roster.v1'
+let teamBase=null
+let lineup=starting.map(a=>a.slice()),arenaKey=42,loaded=false
+function canPlay(row){return Array.isArray(row)&&row.length===5&&row.every((v,k)=>Number.isInteger(v)&&v>=+$(keys[k]+0).min&&v<=+$(keys[k]+0).max)}
+function saveTeam(){
+ try{localStorage.setItem(rosterKey,JSON.stringify(lineup));$('rosterStatus').textContent='Atributos salvos neste navegador.'}
+ catch{$('rosterStatus').textContent='Alteração válida apenas nesta sessão.'}
+}
+function initArena(){
+ if(loaded)return
+ try{
+  const rows=JSON.parse(localStorage.getItem(rosterKey))
+  if(Array.isArray(rows)&&rows.length===8&&rows.every(canPlay))lineup=rows
+ }catch{}
+ loaded=true
+ refreshArena()
+}
+function editMember(i){
+ dialog('Editar '+rosterNames[i],'<form id="member"><div id="editStats"></div><div class="actions"><button class="primary">Aplicar e recalcular</button><button type="button" id="singleReset">Usar exemplo</button></div></form>')
+ lineup[i].forEach((v,j)=>{
+  const original=$(keys[j]+0),l=document.createElement('label'),el=document.createElement('input')
+  Object.assign(el,{type:'number',min:original.min,max:original.max,required:true,value:v})
+  l.textContent=labels[j];l.append(el);$('editStats').append(l)
+ })
+ const fields=[...$('editStats').querySelectorAll('input')]
+ $('singleReset').onclick=()=>fields.forEach((el,j)=>el.value=starting[i][j])
+ $('member').onsubmit=e=>{
+  e.preventDefault()
+  const row=fields.map(el=>el.valueAsNumber)
+  if(!canPlay(row))return
+  lineup[i]=row;saveTeam();$('modal').close();refreshArena()
+ }
+}
+$('restoreRoster').onclick=()=>{
+ dialog('Restaurar os oito exemplos?','<p>Os atributos editados serão substituídos.</p><button id="yesRestore">Restaurar exemplos</button>')
+ $('yesRestore').onclick=()=>{lineup=starting.map(a=>a.slice());saveTeam();$('modal').close();refreshArena()}
+}
+function playPair(i,j,key){
+ loadData({values:[...lineup[i],...lineup[j],500,key],names:[rosterNames[i],rosterNames[j]]})
+ $('duel').scrollIntoView({block:'start'})
+}
+function refreshArena(){
+ const roster=lineup.map(row=>Object.fromEntries(keys.map((k,j)=>[k,row[j]])))
+ const {grid,points,closest,largest,count}=league(roster,arenaKey)
+ const N=rosterNames
+ $('freezeTeam').onclick=()=>{
+  teamBase={points,seed:arenaKey}
+  refreshArena()
+ }
+ $('clearTeam').onclick=()=>{teamBase=null;refreshArena()}
+ $('clearTeam').hidden=!teamBase
+ $('freezeTeam').textContent=teamBase?'Atualizar referência':'Fixar referência'
+ $('compareNote').textContent=teamBase?'Variação em pontos percentuais desde a referência da semente '+teamBase.seed+'.'+(teamBase.seed!==arenaKey?' A mudança de semente também afeta o resultado.':''):''
+ $('matrix').innerHTML='<thead><tr><th>Contra</th>'+N.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr></thead><tbody>'+grid.map((row,i)=>'<tr><th scope="row">'+N[i]+'</th>'+row.map((m,j)=>{
+  if(!m)return '<td>—</td>'
+  const rate=m.wins/count*100
+  const bg='color-mix(in srgb,'+(rate<50?'#625297':'#427232')+' '+Math.abs(rate-50)*2+'%,#292d37)'
+  return '<td><button style="background:'+bg+'" data-i="'+i+'" data-j="'+j+'" aria-label="'+N[i]+' contra '+N[j]+', '+pct(rate)+'">'+rate.toFixed(1).replace('.',',')+'%</button></td>'
+ }).join('')+'</tr>').join('')+'</tbody>'
+ const cells=[...$('matrix').querySelectorAll('button')]
+ function pick(i,j){
+  const m=grid[i][j]
+  cells.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i&&+b.dataset.j===j)))
+  $('pairInfo').innerHTML='<div class="row"><div><b>'+N[i]+' × '+N[j]+'</b><small>'+m.wins+' vitórias de '+N[i]+' · '+m.losses+' de '+N[j]+' · '+m.draw+' empates</small></div><button id="explore" class="primary">Abrir duelo</button></div><small>Menor diferença de vitórias · '+N[closest.i]+' × '+N[closest.j]+' ('+closest.gap+'). Maior diferença · '+N[largest.i]+' × '+N[largest.j]+' ('+largest.gap+').</small>'
+  $('explore').onclick=()=>playPair(Math.min(i,j),Math.max(i,j),m.key)
+ }
+ cells.forEach(b=>b.onclick=()=>pick(+b.dataset.i,+b.dataset.j))
+ pick(closest.i,closest.j)
+ $('standings').replaceChildren()
+ N.map((_,i)=>i).sort((a,b)=>points[b]-points[a]).forEach((i,k)=>{
+  const b=document.createElement('button'),rate=points[i]/(7*count)*100
+  b.innerHTML='<small>0'+(k+1)+'</small><span>'+N[i]+'</span><b>'+pct(rate)+'</b><div class="track"><div style="width:'+rate+'%"></div></div>'
+  if(teamBase){
+   const delta=100*(points[i]-teamBase.points[i])/(7*count),tag=document.createElement('span')
+   tag.className='change '+(delta>0?'up':delta<0?'down':'')
+   tag.textContent=(delta>0?'+':'')+delta.toFixed(2).replace('.',',')+' p.p.'
+   b.append(tag)
+  }
+  b.onclick=()=>editMember(i);$('standings').append(b)
+ })
+ $('matrixCSV').onclick=()=>{
+  const rows=['A;B;Vitorias A;Vitorias B;Empates;Semente;'+['A','B'].flatMap(x=>keys.map(k=>x+' '+k)).join(';')]
+  grid.forEach((row,i)=>row.forEach((m,j)=>{if(i<j)rows.push([N[i],N[j],m.wins,m.losses,m.draw,m.key,...lineup[i],...lineup[j]].join(';'))}))
+  download('matriz-'+arenaKey+'.csv',rows.join('\r\n'),'text/csv')
+ }
+ const rounds=cup(roster,arenaKey)
+ $('champion').textContent='Campeão · '+N[rounds[2][0].winner]
+ $('bracket').replaceChildren()
+ rounds.forEach((round,k)=>{
+  const column=document.createElement('section')
+  column.innerHTML='<h3>'+['Quartas de final','Semifinais','Final'][k]+'</h3>'
+  for(const {i,j,A,B,draw,winner,key} of round){
+   const cell=document.createElement('div'),b=document.createElement('button')
+   b.className='match'
+   b.innerHTML=[i,j].map((id,p)=>{
+    const tag=id===winner?'strong':'span'
+    return '<'+tag+' class="row"><span>'+N[id]+'</span><b>'+[A,B][p]+'</b></'+tag+'>'
+   }).join('')+(A===B?'<em>Desempate por sorteio</em>':'')
+   b.onclick=()=>{
+    dialog(N[i]+' × '+N[j],'<p>'+N[winner]+(k===2?' venceu a Copa':' avançou')+(A===B?' por sorteio':'')+'.</p><p>Vitórias de '+N[i]+' · '+A+'<br>Vitórias de '+N[j]+' · '+B+'<br>Empates · '+draw+'</p><p class="sub">Semente '+key+'. O simulador abre 500 lutas com os mesmos atributos. O replay mostra a primeira desta série.</p><button id="cupReplay">Rever primeira luta</button>')
+    $('cupReplay').onclick=()=>{playPair(i,j,key);$('replay').click()}
+   }
+   cell.append(b);column.append(cell)
+  }
+  $('bracket').append(column)
+ })
+}
+$('arenaSeed').onchange=()=>{
+ if(!$('arenaSeed').reportValidity()){$('arenaSeed').value=arenaKey;return}
+ arenaKey=+$('arenaSeed').value;refreshArena()
+}
+$('reroll').onclick=()=>{
+ $('arenaSeed').value=1+Math.floor(Math.random()*4294967295)
+ $('arenaSeed').onchange()
 }
 tools.forEach(([name],i)=>{
  const button=document.createElement('button')
