@@ -1,32 +1,137 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KORVUS • Duel Lab</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KORVUS DevTools · Balanceamento de jogos</title><meta name="theme-color" content="#0c0e11">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101321;color:#edf2ff;font:16px system-ui}main{max-width:940px;margin:auto;padding:32px 5%}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #373d55;padding-bottom:20px;letter-spacing:3px;font:bold 15px monospace}h1{font-size:clamp(30px,5vw,54px);margin:30px 0 4px;letter-spacing:-.05em}p,small,label{color:#b9bfd6;line-height:1.5}p{margin:5px 0 22px}.grid,.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}fieldset,section{min-width:0;margin:0;padding:18px;border-radius:15px;background:#1b2034;border:1px solid #363e58}fieldset{border-top:3px solid var(--h)}b,output{color:#76f2cc}label{display:block;font-size:14px}input,button{border:1px solid #424a65;padding:10px;font:inherit;background:#101523;color:white;border-radius:8px;width:100%;margin-top:5px;min-width:0}input:focus{outline:2px solid #a796ff}fieldset>input{font-size:22px;font-weight:700;color:var(--h);margin:0 0 14px}button{cursor:pointer;background:#afa0ff;color:#17122b;font-weight:700;width:auto}button:hover{filter:brightness(1.13)}.alt{background:#242b43;color:#eee}section{margin:18px 0}#bar{display:flex;height:22px;overflow:hidden;border-radius:5px;background:#747c91;margin:18px 0}.pct{font-size:26px;font-weight:bold}.line{flex-wrap:wrap}.line label{flex:1;min-width:95px}.options{margin:15px 0;align-items:end}#report{line-height:1.6}#code{white-space:pre-wrap;word-break:break-word;color:#abf0df}summary{cursor:pointer}a{color:#c2afff}@media(max-width:630px){.grid{grid-template-columns:1fr}main{padding:18px 4%}.pct{font-size:19px}}
-
-body{background:radial-gradient(ellipse at top left,#1e2341,transparent 60%),#101321}
-header a{text-decoration:none;letter-spacing:1px}
-.pct,#delta{overflow-wrap:anywhere}
-fieldset{background:linear-gradient(150deg,#222940,#171c30)}
-#example{background:#1b2034;border-left:3px solid #ffc875;padding:12px 16px;margin:16px 0;border-radius:5px}
-#example small{display:block}
-#example button{font-size:14px;padding:8px 12px}
-button:focus-visible,a:focus-visible{outline:3px solid #ffc875}
-footer{padding:8px 0 22px;line-height:1.8}
-</style><main>
-<header><b>◈ KORVUS</b><span>DUEL LAB　 /　 0.2</span></header>
-<h1>Quem leva o duelo?</h1><p>Compare dois lutadores e teste um ajuste antes de mudar o jogo. Tudo roda no seu navegador.</p>
-<div id="example">
-<strong>Quanto vale +1 de dano?</strong>
-<small>Compare com os 25 de dano de Faísca. Cada botão carrega o exemplo inicial e substitui a referência.</small>
-<button class="alt" id="step26">Testar 26 de dano</button>
-<button class="alt" id="step27">Testar 27 de dano</button>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0c0e11;--surface:#15181d;--line:#2d3139;--ink:#f4f6f9;--soft:#acb3bf;--a:#c0f768;--b:#b6a0ff;--gold:#ffcb82}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;min-width:0}button,a,summary{cursor:pointer}
+button,select,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #373c44;border-radius:9px;padding:9px 14px;background:#1e2128;font-size:14px;font-weight:600;min-height:39px;text-decoration:none;transition:background .15s,border-color .15s}
+button:hover,.btn:hover,select:hover{background:#282e36;border-color:#636c78}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+input{background:#0f1115;border:1px solid #353942;border-radius:7px;padding:8px 10px;font-size:15px;width:100%}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}input:user-invalid{border-color:#ff957a}
+select{appearance:none;padding-right:33px;background:#181b21 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='M4 7L10 13L16 7' stroke='%23bec5cf' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 11px center}
+small,.sub,footer{color:var(--soft);font-size:14px}p{margin:6px 0 16px;color:var(--soft)}b{font-weight:650}
+svg{display:block;flex:none}.ico{width:18px;height:18px}
+.flex,.row,nav,.brand,.actions{display:flex;align-items:center;gap:10px}.row{justify-content:space-between}.actions{gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);background:#111317}
+.wrap,main,footer{width:min(1260px,94%);margin:auto}
+.wrap{min-height:72px;gap:20px}
+.brand{font-weight:900;font-size:19px;letter-spacing:1px;gap:8px}.brand span{color:var(--soft);font-size:14px;font-weight:500;letter-spacing:0;border-left:1px solid #484d54;padding-left:10px}
+nav{gap:4px}nav button,.ghost{background:none;border-color:transparent;color:var(--soft);font-weight:500}
+nav button{padding:9px 13px}nav button[aria-pressed=true]{background:#252d20;color:var(--a);font-weight:650}
+h1,h2,h3{margin:0;line-height:1.2}h1{font-size:clamp(28px,3vw,38px);letter-spacing:-.045em}h2{font-size:19px;letter-spacing:-.025em}h3{font-size:16px}
+.intro{margin:32px 0 24px;gap:15px;flex-wrap:wrap}.intro p{margin:6px 0 0;font-size:15px}
+.mainGrid{display:grid;grid-template-columns:1.24fr 1fr;gap:20px;align-items:start}
+.panel,fieldset,dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0;padding:21px;margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+fieldset{padding:0;overflow:hidden;--h:var(--a)}fieldset+fieldset{--h:var(--b)}
+.banner{position:relative;isolation:isolate;height:122px;display:flex;flex-direction:column;justify-content:center;padding-left:20px;color:var(--h);background:linear-gradient(110deg,#1b2520,#354924);border-bottom:1px solid #ffffff12}
+fieldset+fieldset .banner{background:linear-gradient(110deg,#211e30,#40335e)}
+.banner svg{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:48%;z-index:-1}
+.banner small,.cap{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--h,var(--soft))}
+.banner input{width:57%;padding:2px 0;background:none;color:white;font-size:clamp(20px,2vw,27px);font-weight:700;letter-spacing:-.03em;border-color:transparent;border-radius:0}
+.banner input:hover{border-bottom-color:var(--h)}
+#swap{position:absolute;left:50%;top:61px;transform:translate(-50%,-50%);border-radius:50%;color:white;padding:10px;box-shadow:0 0 0 4px var(--bg);background:#23282e}
+#swap:hover{background:#39414a}
+.stats{padding:16px 20px 20px;display:grid;gap:12px}
+.stat{display:grid;grid-template-columns:1fr 74px;align-items:center;gap:2px 8px}
+.stat label{display:flex;align-items:center;gap:8px;font-size:14px;color:#d2d6de}
+.stat .ico{width:16px;color:var(--soft)}
+.stat input[type=number]{padding:5px;text-align:center;font-size:14px}
+input[type=range]{grid-column:1/-1;appearance:none;height:16px;border:none;background:linear-gradient(90deg,var(--h) var(--v),#353942 var(--v)) center/100% 4px no-repeat;padding:0;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--h);height:12px;width:12px;border-radius:50%}
+input[type=range]::-moz-range-thumb{background:var(--h);height:12px;width:12px;border:none;border-radius:50%}
+.config{margin:14px 0;display:flex;align-items:end;gap:12px;padding:16px}
+label{font-size:14px;color:var(--soft)}label input{display:block;margin-top:5px;color:var(--ink)}
+.config label{flex:1;min-width:0}.primary{background:var(--a);color:#192109;border:none;padding:10px 21px;font-size:15px;font-weight:700}.primary:hover{background:#d6ff94}
+.stack{display:grid;gap:16px;min-width:0}.square{padding:9px;min-width:39px}.compact{font-size:13px;padding:6px 10px;min-height:32px}
+#status{font-size:13px}.pending{color:var(--gold)}
+#scores{display:flex;align-items:center;justify-content:space-around;gap:26px;margin:21px 0}
+.ring{border-radius:50%;display:grid;place-items:center;width:154px;flex:none;aspect-ratio:1}.ring div{background:var(--surface);width:81%;height:81%;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ring strong{font-size:26px;letter-spacing:-.05em}.ring small{font-size:12px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend{flex:1;display:grid;min-width:0}.legend .row{padding:10px 0;gap:6px;font-size:14px}.legend .row+.row{border-top:1px solid var(--line)}
+.legend span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.legend span:before{content:'';display:inline-block;background:var(--t);width:9px;height:9px;border-radius:3px;margin-right:7px}.legend strong{color:var(--t);font-size:17px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:16px}
+.metrics div+div{border-left:1px solid var(--line);padding-left:14px}
+.metrics small{display:block;font-size:13px}.metrics b{font-size:19px}
+#delta,.notice{margin:12px 0 0;color:var(--gold);font-size:14px;overflow-wrap:anywhere}
+#delta:empty,.notice:empty{display:none}
+#chart{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;align-items:end;margin-top:14px;background:repeating-linear-gradient(to top,transparent 0,transparent 39px,#ffffff0d 39px,#ffffff0d 40px) 0 0/100% 161px no-repeat}
+#chart{min-height:161px}#chart button{border:0;border-radius:5px;background:none;display:flex;flex-direction:column;padding:0;gap:6px;color:var(--soft);font-size:13px}
+#chart i{width:75%;border-radius:4px 4px 0 0;background:var(--h);opacity:.4;min-height:2px}
+#chart button:hover i,#chart button.current i{opacity:1}
+#chart button.current{color:var(--h);font-weight:bold}
+#chart small{font-size:12px;color:inherit}#chartHint{min-height:21px;margin:12px 0 0;font-size:14px}
+.muted{color:var(--soft)}.spaced{margin:16px 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#breakpoints article{min-width:0;overflow-wrap:anywhere}#breakpoints h3{color:var(--a)}#breakpoints article+article h3{color:var(--b)}
+#breakpoints strong{display:block;font-size:22px;margin-top:6px}
+#breakpoints p{font-size:14px;margin-bottom:6px}#breakpoints button{margin-top:14px}
+details{margin:14px 0}summary{font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--a);font-size:14px}
+#controls{display:grid;gap:16px}#answer{font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;display:block;font-weight:bold;color:var(--a);overflow-wrap:anywhere}
+#why{white-space:pre-line}.track{height:8px;border-radius:4px;background:#34383e;overflow:hidden;flex:1}.track div{height:100%;background:var(--b)}
+#samples .flex{margin:14px 0;font-size:14px;flex-wrap:wrap}#samples b{min-width:80px;text-align:right}
+dialog{width:min(94vw,540px);margin:auto;color:inherit;max-height:85vh}dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+#saves article{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);margin-top:32px;padding:18px 0 28px;flex-wrap:wrap}a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:1090px){.brand span,nav .ico{display:none}.mainGrid{grid-template-columns:1.2fr 1fr}.stats{padding:14px}.panel{padding:16px}.ring{width:126px}#scores{gap:16px}.wrap{gap:6px}nav button{padding:8px}.config{flex-wrap:wrap}.config .primary{width:100%}.banner{padding-left:12px}}
+@media(max-width:900px){.mainGrid{grid-template-columns:1fr}.wrap{flex-wrap:wrap;padding-top:12px}nav{order:3;width:100%;overflow:auto;padding:6px 0}nav button{flex:1}.wrap,main,footer{max-width:710px}.config .primary{width:auto}.ring{width:148px}}
+@media(max-width:580px){.intro{margin:20px 0 16px}.intro p{font-size:14px}.intro .actions{width:100%}.intro .actions>*{flex:auto;padding:8px}.brand{font-size:16px}.pair{gap:8px}.banner{height:118px;padding:10px;justify-content:end}.banner svg{max-width:60%;top:0;bottom:auto;height:76px}.banner input{font-size:19px;width:100%}.banner small{font-size:12px;letter-spacing:0;width:45%;margin-bottom:12px}.stats{padding:10px;gap:9px}.stat{grid-template-columns:1fr;gap:1px}.stat label{font-size:13px;gap:4px}.stat input[type=number]{text-align:left;padding:4px 7px}.config .primary{width:100%}.metrics small{font-size:12px}.metrics b{font-size:16px}.metrics div+div{padding-left:8px}.ring{width:108px}.ring strong{font-size:19px}#scores{gap:12px}.legend .row,.legend strong{font-size:13px}.panel{padding:13px}.split{grid-template-columns:1fr}.row{flex-wrap:wrap}.legend .row{flex-wrap:nowrap}.mainGrid,.stack{gap:12px}#chart{gap:1px}#chart button,#chart small{font-size:12px;letter-spacing:-.04em}#chart button{min-width:0}#chart button span{overflow:hidden;max-width:100%}#chart button small{display:none}h2{font-size:17px}.wrap .actions button{padding:7px}.wrap .actions .ico{width:16px}}
+#batchData .flex{margin:10px 0;font-size:14px}#batchData small{min-width:78px}
+#chart{grid-template-columns:repeat(9,minmax(0,1fr))}
+#chart.long button span{font-size:12px;writing-mode:vertical-rl}
+#chart.long button small{display:none}
+#chart button{max-width:100%}
+@media(max-width:430px){.ring{width:98px}.ring strong{font-size:17px}.config{gap:7px}.config input{padding:8px 5px}.intro .actions{gap:4px}.intro .actions button{font-size:13px}.metrics small{min-height:34px}.wrap{padding-bottom:3px}}
+#life .track{margin:7px 0 20px;height:10px}#life b{overflow-wrap:anywhere}#life small{white-space:nowrap}#cursor{--h:var(--gold);margin:10px 0}#moves{white-space:pre-line;min-height:6em;background:var(--bg);border-radius:10px;padding:12px;margin-bottom:16px;line-height:1.5}
+</style></head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path fill="#c0f768" fill-rule="evenodd" d="M1 5l16 5 4 6 4-8 9 1 5 6-8-1-3 10-11 13 1-10-9-4 6-1-11-8 10 3zm26 6 1 2 3-1z"/></svg>KORVUS <span>DevTools</span></div>
+<nav id="tools" aria-label="Ferramentas"></nav>
+<div class="actions"><button id="library" data-i="folder">Cenários</button><button class="square ghost" id="helpBtn" data-i="help" aria-label="Ajuda"></button></div>
+</div></header>
+<main>
+<div id="duel">
+<div class="intro row"><div><h1>Simulador de duelos</h1><p>Ajuste os atributos e compare as chances de vitória.</p></div>
+<div class="actions"><button id="resetLab" class="ghost" data-i="undo">Restaurar</button><button id="share" data-i="link">Compartilhar</button><button id="save" data-i="save">Salvar</button></div></div>
+<div class="mainGrid">
+<div>
+<form id="lab">
+<div id="fighters" class="pair"></div>
+<div class="config panel"><label>Simulações<input type="number" min="100" max="20000" id="n" required value="5000"></label>
+<label>Semente<input type="number" min="1" max="4294967295" id="seed" required value="42"></label>
+<button type="button" id="random" data-i="dice" class="square" title="Sortear semente" aria-label="Sortear semente"></button>
+<button class="primary" data-i="play">Simular duelos</button></div>
+</form>
+<div class="panel"><h2>Próximo salto de dano</h2><p class="sub">Golpes necessários sem críticos nem esquivas.</p><div id="breakpoints" class="split"></div></div>
+<details class="panel"><summary>Exemplo de balanceamento</summary><p>Teste Faísca contra os 400 de vida de Basalto. Cada exemplo restaura os atributos iniciais e fixa o resultado com 25 de dano.</p><div class="actions"><button id="step26">Testar 26 de dano</button><button id="step27">Testar 27 de dano</button></div></details>
 </div>
-<form id="lab"><div class="grid" id="fighters"></div>
-<div class="line options"><label>Simulações<input id="n" type="number" required min="100" max="20000" value="5000"></label><label>Semente<input id="seed" type="number" required min="1" max="4294967295" value="42"></label><button>Simular duelos</button><button class="alt" type="button" id="reset">Restaurar</button></div></form>
-<section aria-live="polite"><div class="line"><b>ÚLTIMA SIMULAÇÃO</b><small id="status"></small></div><div id="bar"><div style="background:#76f2cc" id="ba"></div><div style="flex:1"></div><div style="background:#b29aff" id="bb"></div></div><div class="line" id="scores"></div><p id="report"></p><div class="line"><button class="alt" id="pin">Fixar para comparar</button><button class="alt" id="csv">Baixar CSV</button></div><p id="delta"></p></section>
-<details><summary>Ver atributos da última simulação em Luau</summary><pre id="code"></pre><small>Valores de exemplo para um ModuleScript. Adapte os nomes e unidades ao seu jogo.</small></details>
-<section><b>Como interpretar</b><p>Ambos atacam no instante zero e repetem o golpe no intervalo definido. O alvo pode esquivar. Um crítico dobra o dano. Golpes simultâneos contam juntos. Nocaute duplo e limite de 60 segundos sem vencedor contam como empate.</p><small>Resultados estimados para esse modelo simples. Movimento, defesa, habilidades e decisões humanas ficam de fora. A mesma semente e os mesmos atributos reproduzem o resultado.</small></section><footer>Quer melhorar o simulador? <a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/1">Primeira contribuição</a> · <a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues">Ver tarefas</a> · <a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab">Código MIT</a></footer></main>
+<div class="stack">
+<section class="panel" aria-live="polite"><div class="row"><h2>Resultado</h2><small id="status"></small></div>
+<div id="scores"></div><div class="metrics" id="metrics"></div><small id="ties" style="display:block;margin-top:12px"></small><p id="delta"></p>
+<div class="actions" style="margin-top:17px"><button id="replay" class="compact">Ver replay</button><button id="pin" class="compact" data-i="pin">Fixar referência</button><button id="unpin" class="compact" hidden>Desafixar</button><button id="csv" class="compact ghost" data-i="download">CSV</button></div>
+</section>
+<section class="panel"><div class="row"><h2>Impacto do dano</h2><select id="side" aria-label="Lado analisado"><option value="0">Lado A</option><option value="1">Lado B</option></select></div>
+<small>Taxa de vitória por ponto de dano</small><div id="chart"></div><p id="chartHint"></p></section>
+<section class="panel"><h2>Consistência do resultado</h2><p class="sub">Veja quanto a taxa de vitória de A varia em cinco sementes consecutivas, começando pela atual.</p><div id="batchData" aria-live="polite"></div><div class="actions"><button id="batch">Testar 5 sementes</button><button id="batchCsv" hidden>Baixar CSV</button></div></section>
+<details class="panel" style="margin:0"><summary>Exportar para Roblox Studio</summary><pre id="code"></pre><button id="module" data-i="download">Baixar Luau</button></details>
+</div></div></div>
+<div id="other" hidden><div class="intro"><h1 id="heading"></h1><p id="help"></p></div>
+<div class="mainGrid"><section class="panel"><div id="controls"></div><div class="actions spaced"><button id="defaults" data-i="undo">Restaurar exemplo</button><button id="calcCSV" data-i="download">Baixar CSV</button></div></section>
+<section class="panel" aria-live="polite"><small id="resultName"></small><output id="answer"></output><p id="why"></p><h2 id="sampleTitle"></h2><div id="samples"></div></section></div></div>
+</main>
+<footer class="row"><span>KORVUS DevTools · v0.6</span><div class="actions"><a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab">GitHub</a> · <a href="https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues">Contribuir</a></div></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button id="close" class="square" aria-label="Fechar" data-i="close"></button></div><div id="dialogBody"></div></dialog>
 <script id="engine">
-function simulate(a,b,n,seed){
+function damageStep(hp,damage,ms){
+ const hits=Math.ceil(hp/damage)
+ const next=hits===1?null:Math.ceil(hp/(hits-1))
+ return {hits,next,ms:(hits-1)*ms,after:next?Math.ceil(hp/next):null}
+}
+function simulate(a,b,n,seed,trace){
  for(const f of [a,b])for(const [key,min,max] of [['hp',1,100000],['damage',1,10000],['ms',100,10000],['crit',0,100],['dodge',0,100]]){
   if(!Number.isInteger(f[key])||f[key]<min||f[key]>max)throw Error(key)
  }
@@ -39,9 +144,11 @@ function simulate(a,b,n,seed){
   let x=a.hp,y=b.hp,ta=0,tb=0
   while(true){
    let t=Math.min(ta,tb)
-   if(t>60000){time+=60000;timeout++;break}
-   if(t===ta){y-=hit(a,b);ta+=a.ms}
-   if(t===tb){x-=hit(b,a);tb+=b.ms}
+   if(t>60000){if(trace&&i===0)trace.push({t:60000,hp:[x,y],attacks:[]});time+=60000;timeout++;break}
+   let da=null,db=null
+   if(t===ta){da=hit(a,b);y-=da;ta+=a.ms}
+   if(t===tb){db=hit(b,a);x-=db;tb+=b.ms}
+   if(trace&&i===0)trace.push({t,hp:[x,y],attacks:[da,db]})
    if(x<=0||y<=0){A+=+(x>0);B+=+(y>0);time+=t;break}
   }
  }
@@ -50,30 +157,227 @@ function simulate(a,b,n,seed){
 </script>
 <script>
 const $=id=>document.getElementById(id)
-const keys=['hp','damage','ms','crit','dodge'],labels=['Vida','Dano','Intervalo (ms)','Crítico (%)','Esquiva (%)']
-const colors=['#76f2cc','#b29aff']
-for(let j=0;j<2;j++){
- let f=document.createElement('fieldset');f.style.setProperty('--h',colors[j])
- let init=j?[400,31,990,13,4]:[285,25,600,9,12]
- f.innerHTML='<input aria-label="Nome '+(j?'B':'A')+'" maxlength="22" id="name'+j+'" value="'+(j?'B • Basalto':'A • Faísca')+'"><div class="fields">'+keys.map((k,i)=>'<label>'+labels[i]+'<input required type="number" id="'+k+j+'" min="'+[1,1,100,0,0][i]+'" max="'+[100000,10000,10000,100,100][i]+'" value="'+init[i]+'"></label>').join('')+'</div>'
- $('fighters').append(f)
+const icons={
+ Duelo:'M3 3l5 1 13 14-3 3L4 8zM14 20l6-6M4 14l6 6M3 21l6-6M14 9l5-5 2-1-1 5-4 4',
+ Economia:'M3 7h18v13H3zM3 7l14-4v4M21 11h-6v5h6',
+ Loot:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5',
+ XP:'M4 20V10h4v10zM10 20V6h4v14zM16 20V2h4v18z',
+ Ranking:'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5M7 21h10',
+ folder:'M2 5h8l2 3h10v12H2z',help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17h.1',
+ undo:'M4 11a8 8 0 1 1 2 7M4 4v7h7',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',
+ save:'M5 3h14v18l-7-5-7 5z',dice:'M3 3h18v18H3zM7 7h.3M12 12h.3M17 17h.3M17 7h.3M7 17h.3',play:'M6 3l14 9-14 9z',pin:'M8 3h10l-2 7 4 5H5l4-5zM12 15v7',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',close:'M5 5l14 14M19 5L5 19',
+ hp:'M12 21L3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z',damage:'M4 20L9 15M4 11l9 9M7 14L18 3h3v3L10 17',ms:'M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v5l3 2M9 1h6',crit:'M14 2L4 14h7l-1 8 10-13h-7z',dodge:'M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 13l3 3 5-7',
+ swap:'M3 8h17l-5-5M21 16H4l5 5'}
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)))
+function portrait(j){
+ const palette=j?['#151426','#302950','#60558d','#8979be','#c7b9ff','#fbf3ff']:['#0e1a18','#273d33','#526f41','#8aba4a','#cef886','#fcffde']
+ const art=j?[
+ '          44      ','     3   423    3 ','    32  4231   32 ','    233423332 321 ','   33444443333211 ','  34333322333332  ','  332233322233322 ','  200022110002232 ','  154001005400121 ','  111002201110111 ','   0111331111100  ','  32011001110332  ',' 3432011111034232 ','343332000003322132','232222344432211112','112311244321122211','221231233211233221','332121122112321132'
+ ]:[
+ '          4       ','     4   43    4  ','    43  443   43  ','    3344433 4432  ','   344333344332   ','  3432323333332   ','  33111122322323  ','  21111111111223  ','  10451111451012  ','  10041000410011  ','   010000000110   ','  31114443311132  ',' 3432113344322423 ',' 2333211122333332 ','332123311111233321','211012433211123322','111001233321110122','212100112321100012']
+ let svg='<svg aria-hidden="true" viewBox="0 0 21 20" shape-rendering="crispEdges">'
+ art.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!==' ')svg+='<rect x="'+(x+2)+'" y="'+(y+2)+'" width="1" height="1" fill="'+palette[v]+'"/>'}))
+ return svg+'</svg>'
 }
-let last,base
+const keys=['hp','damage','ms','crit','dodge'],labels=['Vida','Dano','Intervalo (ms)','Crítico (%)','Esquiva (%)']
+const colors=['#c0f768','#b6a0ff']
+const sliders=[]
+for(let j=0;j<2;j++){
+ const f=document.createElement('fieldset'),name=j?'Basalto':'Faísca',letter='AB'[j]
+ const init=j?[400,31,990,13,4]:[285,25,600,9,12]
+ f.innerHTML='<div class="banner">'+portrait(j)+'<small>Lado '+letter+'</small><input aria-label="Nome do lado '+letter+'" maxlength="22" id="name'+j+'" value="'+name+'"></div><div class="stats"></div>'
+ $('fighters').append(f)
+ keys.forEach((k,i)=>{
+  const min=[1,1,100,0,0][i],max=[100000,10000,10000,100,100][i],cap=[1000,100,2500,100,100][i],id=k+j
+  const cell=document.createElement('div')
+  cell.className='stat'
+  cell.innerHTML='<label for="'+id+'">'+icon(k)+labels[i]+'</label><input aria-label="'+labels[i]+' de '+letter+'" id="'+id+'" type="number" min="'+min+'" max="'+max+'" required value="'+init[i]+'"><input type="range" aria-label="Ajustar '+labels[i]+' de '+letter+'" min="'+min+'" max="'+cap+'" value="'+init[i]+'">'
+  f.querySelector('.stats').append(cell)
+  const input=$(id),range=cell.lastElementChild
+  function sync(){
+   range.max=Math.min(max,Math.max(cap,Math.ceil(Number(input.value)/cap)*cap))
+   range.value=input.value
+   range.style.setProperty('--v',100*(+range.value-min)/(+range.max-min)+'%')
+  }
+  input.oninput=sync
+  range.oninput=()=>{input.value=range.value;range.style.setProperty('--v',100*(+range.value-min)/(+range.max-min)+'%')}
+  sliders.push(sync)
+ })
+}
+$('fighters').insertAdjacentHTML('beforeend','<button type="button" id="swap" title="Inverter lados" aria-label="Inverter lados">'+icon('swap')+'</button>')
+let last,base,chartId=0
+const pct=x=>x.toFixed(2).replace('.',',')+'%'
+function chart(){
+ const id=++chartId,j=+$('side').value,d=last.fighters[j].damage,root=$('chart'),data=last
+ const start=Math.max(1,Math.min(9992,d-4))
+ const n=Math.min(1200,data.n),rates=[]
+ root.replaceChildren()
+ root.classList.toggle('long',start+8>=1000)
+ root.style.setProperty('--h',colors[j])
+ $('chartHint').textContent='Calculando variações…'
+ function next(){
+  if(chartId!==id)return
+  const damage=start+rates.length
+  const pair=data.fighters.map(f=>({...f}))
+  pair[j].damage=damage
+  const r=simulate(...pair,n,data.seed)
+  const rate=100*r['AB'[j]]/n
+  rates.push(rate)
+  if(rates.length<9){setTimeout(next,0);return}
+  const hint=fmt(n)+' duelos por ponto. Selecione uma barra para comparar.'
+  $('chartHint').textContent=hint
+  rates.forEach((v,i)=>{
+   const value=start+i,btn=document.createElement('button')
+   btn.className=value===d?'current':''
+   const label='Dano '+value+' · '+pct(v)+' de vitórias em '+fmt(n)+' duelos'
+   btn.setAttribute('aria-label',label)
+   btn.title=label
+   btn.innerHTML='<small>'+Math.round(v)+'%</small><i style="height:'+Math.max(2,1.25*v)+'px"></i><span>'+value+'</span>'
+   btn.onmouseenter=btn.onfocus=()=>$('chartHint').textContent=label
+   btn.onmouseleave=btn.onblur=()=>$('chartHint').textContent=hint
+   btn.onclick=()=>{base=last;$('damage'+j).value=value;show()}
+   root.append(btn)
+  })
+ }
+ next()
+}
+$('side').onchange=chart
+let batchId=0
+function resetBatch(){
+ ++batchId
+ $('batchData').replaceChildren()
+ $('batch').textContent='Testar 5 sementes'
+ $('batch').disabled=false
+ $('batchCsv').hidden=true
+}
+$('batch').onclick=()=>{
+ const data=last,job=++batchId,rows=[]
+ $('batch').disabled=true
+ $('batchCsv').hidden=true
+ $('batchData').replaceChildren()
+ function next(){
+  if(job!==batchId)return
+  const seed=(data.seed-1+rows.length)%4294967295+1
+  const {A,B,draw}=simulate(...data.fighters,data.n,seed)
+  rows.push([seed,A,B,draw])
+  $('batch').textContent='Calculando '+rows.length+' de 5'
+  if(rows.length<5)return setTimeout(next,5)
+  const rates=rows.map(row=>100*row[1]/data.n)
+  const avg=rates.reduce((a,b)=>a+b,0)/rates.length
+  $('batchData').innerHTML='<p>Média de A <b>'+pct(avg)+'</b> em '+fmt(data.n*5)+' duelos. Variação de '+pct(Math.min(...rates))+' a '+pct(Math.max(...rates))+'.</p>'
+  rows.forEach(([seed],i)=>{
+   const row=document.createElement('div')
+   row.className='flex'
+   row.innerHTML='<small>'+seed+'</small><div class="track"><div style="background:var(--a);width:'+rates[i]+'%"></div></div><b>'+pct(rates[i])+'</b>'
+   $('batchData').append(row)
+  })
+  $('batch').textContent='Testar novamente'
+  $('batch').disabled=false
+  $('batchCsv').hidden=false
+  $('batchCsv').onclick=()=>download('sementes.csv',['semente;vitorias_a;vitorias_b;empates',...rows.map(r=>r.join(';'))].join('\r\n'),'text/csv')
+ }
+ next()
+}
+
+function render(){
+ resetBatch()
+ sliders.forEach(fn=>fn())
+ const {r,n,names,seed}=last
+ $('status').className=''
+ $('status').textContent=fmt(n)+' duelos · semente '+seed
+ const a=r.A*100/n,b=r.B*100/n,draw=100*r.draw/n
+ const top=Math.max(a,b,draw)
+ const leader=draw===top?'Empates':a===b?'Equilíbrio':a>b?names[0]:names[1]
+ $('scores').innerHTML='<div class="ring"><div><strong>'+pct(top)+'</strong><small></small></div></div><div class="legend"></div>'
+ const ring=$('scores').firstChild
+ ring.style.background='conic-gradient('+colors[0]+' 0 '+a+'%, '+colors[1]+' '+a+'% '+(a+b)+'%, #88909d '+(a+b)+'% 100%)'
+ ring.querySelector('small').textContent=leader
+ ;[a,b,draw].forEach((v,i)=>{
+  const line=document.createElement('div')
+  line.className='row'
+  line.style.setProperty('--t',colors[i]||'#aab1be')
+  line.innerHTML='<span></span><strong>'+pct(v)+'</strong>'
+  line.firstChild.textContent=i===2?'Empates':names[i]
+  $('scores').lastChild.append(line)
+ })
+ $('metrics').innerHTML=[['Vitórias A',fmt(r.A)],['Vitórias B',fmt(r.B)],['Duração média',fmt(+r.seconds.toFixed(2))+' s']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')
+
+ $('ties').textContent=r.timeout+' por tempo e '+(r.draw-r.timeout)+' nocautes duplos'
+ ;['replay','pin','module','csv','side'].forEach(k=>$(k).disabled=false)
+ chart()
+}
 function show(){
  let n=+$('n').value,seed=+$('seed').value
  let fighters=[0,1].map(j=>Object.fromEntries(keys.map(k=>[k,+$(k+j).value])))
  let r=simulate(...fighters,n,seed),names=[0,1].map(j=>$('name'+j).value.trim()||'AB'[j])
- let pct=x=>(100*x/n).toFixed(1).replace('.',',')+'%'
  last={fighters,n,seed,r,names}
- $('status').textContent=n+' duelos • semente '+seed
- $('ba').style.width=100*r.A/n+'%';$('bb').style.width=100*r.B/n+'%'
- $('scores').replaceChildren()
- for(const [title,x,c] of [[names[0],r.A,colors[0]],['Empates',r.draw,'#bbc1d9'],[names[1],r.B,colors[1]]]){
-  let span=document.createElement('span');span.className='pct';span.style.color=c;span.textContent=title+' '+pct(x);$('scores').append(span)
- }
- $('report').textContent='Duração média de '+r.seconds.toFixed(2)+' s. '+r.timeout+' por tempo e '+(r.draw-r.timeout)+' nocautes duplos.'
- $('code').textContent='return {\n'+fighters.map((f,i)=>'  '+ 'AB'[i]+' = { '+keys.map(k=>k+' = '+f[k]).join(', ')+' },').join('\n')+'\n}'
+ $('code').textContent='return {\n'+fighters.map((f,i)=>'  '+'AB'[i]+' = { '+keys.map(k=>k+' = '+f[k]).join(', ')+' },').join('\n')+'\n}'
+ render()
+ showBreakpoints()
  compare()
+}
+function compare(){
+ $('unpin').hidden=!base
+ if(!base){$('delta').textContent='';return}
+ const delta=100*(last.r.A/last.n-base.r.A/base.n)
+ $('delta').textContent='Lado A '+(delta>0?'+':'')+delta.toFixed(2).replace('.',',')+' p.p. · Referência de '+base.names[0]+' contra '+base.names[1]+' em '+pct(100*base.r.A/base.n)
+}
+$('unpin').onclick=()=>{base=null;compare()}
+$('pin').onclick=()=>{base=last;compare()}
+$('lab').onsubmit=e=>{e.preventDefault();show()}
+$('lab').oninput=()=>{
+ ++chartId
+ resetBatch()
+ $('batch').disabled=true
+ document.querySelectorAll('#breakpoints button,#chart button,#side,#replay,#pin,#module,#csv').forEach(b=>b.disabled=true)
+ $('status').className='pending'
+ $('status').textContent='Alterações pendentes · simule de novo'
+}
+$('random').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*4294967295);$('lab').oninput()}
+$('swap').onclick=()=>{
+ if(!$('lab').reportValidity())return
+ for(const k of ['name',...keys]){
+  const x=$(k+0),y=$(k+1)
+  ;[x.value,y.value]=[y.value,x.value]
+ }
+ base=null;show()
+}
+$('resetLab').onclick=()=>{base=null;$('side').value=0;$('lab').reset();show()}
+function showBreakpoints(){
+ const root=$('breakpoints')
+ root.replaceChildren()
+ last.fighters.forEach((f,j)=>{
+  const hp=last.fighters[1-j].hp
+  const step=damageStep(hp,f.damage,f.ms)
+  const card=document.createElement('article')
+  function add(tag,text){
+   const el=document.createElement(tag)
+   el.textContent=text
+   card.append(el)
+   return el
+  }
+  add('h3',last.names[j])
+  add('strong',step.hits===1?'1 golpe':fmt(step.hits)+' golpes')
+  add('p',step.ms>60000?'Ultrapassa os 60 s do duelo.':'Tempo até o nocaute em alvo parado • '+fmt(step.ms/1000)+' s')
+  if(step.next && step.next<=10000){
+   const gain=step.hits-step.after
+   add('small','Com '+fmt(step.next)+' de dano, '+fmt(gain)+(gain===1?' golpe a menos.':' golpes a menos.'))
+   card.append(document.createElement('br'))
+   const button=add('button','Testar '+fmt(f.damage)+' para '+fmt(step.next))
+   button.className='alt'
+   button.setAttribute('aria-label','Testar '+step.next+' de dano no lado '+'AB'[j])
+   button.onclick=()=>{
+    base=last
+    $('damage'+j).value=step.next
+    show()
+    $('scores').scrollIntoView({block:'center'})
+    $('pin').focus({preventScroll:true})
+   }
+  }else add('small',step.hits===1?'Já vence com um golpe normal.':'O próximo valor excede o limite de dano.')
+  root.append(card)
+ })
 }
 function runExample(damage){
  $('lab').reset()
@@ -87,17 +391,254 @@ function runExample(damage){
  $('scores').scrollIntoView({block:'center'})
 }
 for(const d of [26,27]) $('step'+d).onclick=()=>runExample(d)
-function compare(){
- $('delta').textContent=base?'Vitórias do lado A em relação à referência ('+base.names[0]+' × '+base.names[1]+') variaram '+(100*(last.r.A/last.n-base.r.A/base.n)).toFixed(2).replace('.',',')+' pontos percentuais.':''
-}
-$('lab').onsubmit=e=>{e.preventDefault();show()}
-$('lab').oninput=()=>{$('status').textContent='Edição pendente • simule novamente'}
-$('reset').onclick=()=>{base=null;$('lab').reset();show()}
-$('pin').onclick=()=>{base=last;compare()}
 $('csv').onclick=()=>{
  let rows=[['cenario','lado',...keys,'n','semente','vitorias','empates','por_tempo','media_s']]
  for(let [id,data] of [['base',base],['atual',last]])if(data)data.fighters.forEach((f,j)=>rows.push([id,'AB'[j],...keys.map(k=>f[k]),data.n,data.seed,data.r['AB'[j]],data.r.draw,data.r.timeout,data.r.seconds]))
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(x=>x.join(';')).join('\r\n')],{type:'text/csv'}));a.download='duelos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-show()
-</script></html>
+// Shared links contain numeric inputs only. Never insert link data as HTML.
+$('module').onclick=()=>{
+ const a=document.createElement('a')
+ a.download='DuelConfig.luau'
+ a.href=URL.createObjectURL(new Blob([$('code').textContent],{type:'text/plain'}))
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+const numeric=[...$('lab').querySelectorAll('input[type=number]')]
+const urlBase=location.protocol==='file:'?'':location.href.split('#')[0].split('?')[0]
+function dialog(title,body){
+ $('dialogTitle').textContent=title
+ $('dialogBody').innerHTML=body
+ if(!$('modal').open)$('modal').showModal()
+}
+$('close').onclick=()=>$('modal').close()
+$('helpBtn').onclick=()=>dialog('Guia rápido','<h3 class="spaced">Monte o duelo</h3><p>Edite os nomes, digite valores ou arraste os controles. Ambos atacam no instante zero e repetem o golpe no intervalo indicado. Um crítico dobra o dano. Acertos simultâneos contam juntos.</p><h3>Compare estratégias</h3><p>Fixe uma referência e altere um atributo. O resultado mostra a diferença em pontos percentuais para o lado A. Teste outras sementes para medir a variação. A curva usa até 1.200 duelos por ponto.</p><h3>Entenda o limite</h3><p>O duelo termina após 60 s. Nocautes duplos e tempo esgotado contam como empate. O modelo não inclui defesa, movimento ou decisões humanas.</p><h3>Cenários</h3><p>Salvos somente neste navegador. Exporte JSON para levar os nomes e os atributos para outro dispositivo. O link não contém nomes e respeita o acesso do site.</p>')
+$('replay').onclick=()=>{
+ const {fighters,names,seed}=last,events=[]
+ const result=simulate(...fighters,1,seed,events)
+ dialog('Replay do primeiro duelo',`
+ <p class="sub">Semente ${seed} · Os dois ataques no mesmo instante são resolvidos juntos.</p>
+ <div id="life"></div>
+ <div class="row"><b id="moment"></b><small id="progress"></small></div>
+ <input id="cursor" type="range" aria-label="Instante do duelo" min="0" max="${events.length}" value="0">
+ <div id="moves" aria-live="polite"></div>
+ <div class="actions"><button id="prev">Anterior</button><button id="next">Próximo</button><button id="finish">Final</button></div>`)
+ const bars=fighters.map((_,i)=>{
+  const box=document.createElement('div')
+  box.innerHTML='<div class="row"><b></b><small></small></div><div class="track"><div></div></div>'
+  box.querySelector('b').textContent='AB'[i]+' · '+names[i]
+  $('life').append(box)
+  return box
+ })
+ function go(k){
+  const e=events[k-1],end=k===events.length
+  $('cursor').value=k
+  $('cursor').style.setProperty('--v',100*k/events.length+'%')
+  $('moment').textContent=fmt((e?.t??0)/1000)+' s'
+  $('progress').textContent=k+' / '+events.length
+  bars.forEach((box,i)=>{
+   const hp=fighters[i].hp,remaining=e?Math.max(0,e.hp[i]):hp
+   box.querySelector('small').textContent=fmt(remaining)+' / '+fmt(hp)+' PV'
+   box.querySelector('.track div').style.cssText='background:'+colors[i]+';width:'+100*remaining/hp+'%'
+  })
+  const lines=e?[]:['Antes do primeiro golpe. Avance para ver o dano.']
+  e?.attacks.forEach((damage,i)=>{
+   if(damage==null)return
+   lines.push(damage===0?'AB'[1-i]+' esquivou.':'AB'[i]+(damage>fighters[i].damage?' acertou um crítico de ':' causou ')+fmt(damage)+' de dano.')
+  })
+  if(end)lines.push(result.timeout?'Empate por tempo.':result.draw?'Nocaute duplo.':(result.A?'A':'B')+' venceu.')
+  $('moves').textContent=lines.join('\n')
+  $('prev').disabled=!k
+  $('next').textContent=end?'Reiniciar':'Próximo'
+  $('finish').disabled=end
+  $('next').onclick=()=>go(end?0:k+1)
+  $('prev').onclick=()=>go(k-1)
+  $('finish').onclick=()=>go(events.length)
+ }
+ $('cursor').oninput=()=>go(+$('cursor').value)
+ go(0)
+}
+
+function valid(data){
+ return data && Array.isArray(data.values)&&data.values.length===numeric.length&&numeric.every((el,i)=>Number.isInteger(data.values[i])&&data.values[i]>=+el.min&&data.values[i]<=+el.max)&&Array.isArray(data.names)&&data.names.length===2&&data.names.every(n=>typeof n==='string'&&n.length<=22)
+}
+function loadData(data){
+ if(!valid(data))return false
+ selectTool(0)
+ base=null
+ numeric.forEach((el,i)=>el.value=data.values[i])
+ data.names.forEach((v,i)=>$('name'+i).value=v)
+ show()
+ if($('modal').open)$('modal').close()
+ return true
+}
+function current(){return {version:1,names:last.names,values:numeric.map(el=>+el.value)}}
+function openScenario(){
+ if(!location.hash.startsWith('#v1='))return show()
+ const parts=location.hash.slice(4).split(',')
+ if(parts.length===12&&parts.every(v=>/^\d{1,10}$/.test(v))&&loadData({values:parts.map(Number),names:['Faísca','Basalto']}))return
+ $('resetLab').click()
+ dialog('Link inválido','<p>O exemplo inicial foi restaurado. Confira o código do duelo.</p>')
+}
+$('share').onclick=()=>{
+ if(!$('lab').reportValidity())return
+ show()
+ const code=urlBase+'#v1='+current().values.join(',')
+ dialog('Compartilhar duelo','<p>O código inclui os atributos e a semente. Os nomes ficam de fora.</p><input aria-label="Link ou código" id="shared" readonly><div class="actions spaced"><button id="copy" class="primary">Copiar</button><button id="json">Baixar JSON com nomes</button></div><small id="copied" role="status"></small>')
+ $('shared').value=code
+ $('shared').select()
+ $('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(code);$('copied').textContent='Copiado.'}
+  catch{$('shared').select();$('copied').textContent='Use Ctrl+C ou a opção Copiar do dispositivo.'}
+ }
+ $('json').onclick=()=>download('korvus.json',JSON.stringify(current(),null,2),'application/json')
+}
+function download(name,text,type){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+const storageKey='korvus.scenarios.v1'
+function saved(){
+ try{const data=JSON.parse(localStorage.getItem(storageKey)||'[]');return data.filter(valid).slice(0,50)}catch{return []}
+}
+function persist(data){
+ try{localStorage.setItem(storageKey,JSON.stringify(data));return true}
+ catch{$('warn').textContent='Armazenamento local indisponível. Exporte o JSON em Compartilhar.';return false}
+}
+$('save').onclick=()=>{
+ if(!$('lab').reportValidity())return
+ show()
+ dialog('Salvar cenário','<label>Nome do cenário<input id="scenarioName" maxlength="56"></label><p class="sub">Salvo neste navegador, até 50 cenários.</p><button class="primary" id="confirmSave">Salvar cenário</button><p id="warn" role="status"></p>')
+ $('scenarioName').value=last.names.join(' × ')
+ $('scenarioName').select()
+ $('scenarioName').onkeydown=e=>{if(e.key==='Enter')$('confirmSave').click()}
+ $('confirmSave').onclick=()=>{
+  const list=saved(),title=$('scenarioName').value.trim()
+  if(!title||list.length>=50){$('warn').textContent=!title?'Digite um nome.':'Exclua um cenário antes de continuar.';return}
+  if(persist([{...current(),title},...list]))library()
+ }
+}
+function library(){
+ dialog('Meus cenários','<p>Salvos neste navegador</p><div id="saves"></div><div class="actions"><button id="importBtn">Importar JSON</button><input id="file" type="file" accept=".json" hidden></div><p id="warn" role="status"></p><label>Código ou link de duelo<input id="paste" maxlength="2048" placeholder="#v1=…"></label><button class="spaced" id="pasteLoad">Abrir código</button>')
+ const list=saved()
+ if(!list.length)$('saves').innerHTML='<p>Nenhum cenário salvo. Use Salvar na tela de duelo ou importe um arquivo.</p>'
+ list.forEach((d,i)=>{
+  const row=document.createElement('article')
+  row.innerHTML='<b></b><p class="sub"></p><div class="actions"><button class="compact primary">Abrir</button><button class="compact">JSON</button><button class="compact ghost">Excluir</button></div>'
+  row.firstChild.textContent=String(d.title||'Duelo')
+  row.querySelector('p').textContent=d.names.join(' × ')+' · '+fmt(d.values[10])+' duelos'
+  const [open,save,remove]=row.querySelectorAll('button')
+  open.onclick=()=>loadData(d)
+  save.onclick=()=>download('korvus.json',JSON.stringify(d,null,2),'application/json')
+  remove.onclick=()=>{
+   remove.textContent='Confirmar exclusão'
+   remove.onclick=()=>{if(persist(list.filter((_,j)=>i!==j)))library()}
+  }
+  $('saves').append(row)
+ })
+ $('importBtn').onclick=()=>$('file').click()
+ $('file').onchange=async e=>{
+  try{
+   const file=e.target.files[0]
+   if(!file||file.size>16384)throw Error()
+   const d=JSON.parse(await file.text())
+   if(d.version!==1||!loadData(d))throw Error()
+  }catch{$('warn').textContent='JSON inválido. Use um cenário exportado pelo Duel Lab de até 16 KB.'}
+ }
+ $('pasteLoad').onclick=()=>{
+  const value=$('paste').value.trim().split('#v1=')
+  if(value.length!==2||!/^\d{1,10}(,\d{1,10}){11}$/.test(value[1])||!loadData({values:value[1].split(',').map(Number),names:['Faísca','Basalto']}))$('warn').textContent='Código inválido. Cole o link ou o código completo.'
+ }
+}
+$('library').onclick=library
+const fmt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:4})
+const tools=[
+ ['Duelo'],
+ ['Economia','Quanto tempo até a compra?','Considere uma recompensa fixa por partida, sem gastos no caminho.',
+ [['Preço',1500,0,1e8],['Saldo',300,0,1e8],['Moedas por partida',45,1,1e6],['Minutos por partida',6,1,1440]],
+ ([price,balance,gain,time])=>{
+  const games=Math.max(0,Math.ceil((price-balance)/gain))
+  return ['Partidas necessárias',fmt(games),fmt(time*games)+' min de jogo. Sobram '+fmt(balance+games*gain-price)+' moedas após a compra.']
+ }],
+ ['Loot','Qual a chance de obter o item?','Cada tentativa tem a mesma chance, sem garantia progressiva.',
+ [['Chance por tentativa (%)',2,0,100,0.0001],['Tentativas',50,1,1e6]],
+ ([p,n])=>{
+  const prob=-Math.expm1(n*Math.log1p(-p/100))*100
+  const attempts=p===100?1:Math.ceil(Math.log(.1)/Math.log1p(-p/100)-1e-12)
+  return ['Ao menos um item obtido',prob>=99.99995&&p<100?'> 99,9999%':fmt(Math.abs(prob))+'%',p?fmt(attempts)+' tentativa(s) para atingir pelo menos 90% de chance.':'Com chance zero, o item nunca cai.']
+ }],
+ ['XP','Quanto custa subir de nível?','O personagem começa no nível 1. O custo de cada nível aumenta por um valor fixo.',
+ [['XP do primeiro avanço',100,1,1e6],['Aumento por nível',25,0,1e6],['Nível desejado',10,2,10000],['XP por missão',75,1,1e6]],
+ ([start,step,level,reward])=>{
+  const count=level-1,total=count*(2*start+(count-1)*step)/2
+  return ['XP acumulada necessária',fmt(total)+' XP',fmt(Math.ceil(total/reward))+' missões. O último avanço custa '+fmt(start+step*(count-1))+' XP.']
+ }],
+ ['Ranking','Como muda o Elo?','Duelo com fator K igual para os dois lados. Cada ponto que um ganha sai do outro.',
+ [['Elo de A',1000,0,10000],['Elo de B',1200,0,10000],['Fator K',32,1,500]],
+ ([a,b,k])=>{
+  const expected=1/(1+10**((b-a)/400))
+  const row=(label,s)=>{let delta=Math.round(k*(s-expected));return label+' → A '+(a+delta)+' / B '+(b-delta)}
+  return ['Pontuação esperada de A',fmt(expected*100)+'%',[row('Vitória de A',1),row('Empate',.5),row('Vitória de B',0)].join('\n')]
+ }]
+]
+function selectTool(i){
+ $('duel').hidden=i!==0
+ $('other').hidden=i===0
+ Array.from($('tools').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ if(!i)return
+ const [name,title,help,fields,calc]=tools[i]
+ $('heading').textContent=title
+ $('help').textContent=help
+ $('controls').replaceChildren()
+ const inputs=fields.map(([name,value,min,max,step=1],j)=>{
+  const label=document.createElement('label'),el=document.createElement('input')
+  label.textContent=name
+  Object.assign(el,{type:'number',required:true,min,max,step,value:tools[i].saved?.[j]??value})
+  label.append(el)
+  $('controls').append(label)
+  return el
+ })
+ function update(){
+  tools[i].saved=inputs.map(el=>el.value)
+  const bad=inputs.find(el=>!el.validity.valid),values=inputs.map(el=>el.valueAsNumber)
+  const [title,result,hint]=bad?['Verifique os valores','—',bad.validationMessage]:calc(values)
+  $('resultName').textContent=title
+  $('answer').textContent=result
+  $('why').textContent=hint
+  $('samples').replaceChildren()
+  $('calcCSV').disabled=!!bad
+  $('sampleTitle').textContent=bad?'':['','Saldo após partidas','Chance acumulada','XP até cada nível','Expectativa de A'][i]
+  if(bad)return
+  const [a,b,c]=values
+  const end=[0,Math.max(5,Math.ceil((a-b)/c)),b,c,0][i]
+  const lines=[]
+  for(let j=1;j<=5;j++){
+   const x=i===4?Math.max(0,Math.min(10000,b+(j-3)*100)):Math.max(i===3?2:1,Math.round(end*j/5))
+   const amount=[0,b+x*c,100*-Math.expm1(x*Math.log1p(-a/100)),(x-1)*(2*a+(x-2)*b)/2,100/(1+10**((x-a)/400))][i]
+   if(!lines.some(r=>r[0]===x))lines.push([x,amount])
+  }
+  const peak=i===2||i===4?100:Math.max(1,...lines.map(r=>r[1]))
+  const head=['','Partidas','Tentativas','Nível','Elo B'][i]
+  lines.forEach(([x,y])=>{
+   const row=document.createElement('div')
+   row.className='flex'
+   row.innerHTML='<span>'+head+' · '+fmt(x)+'</span><div class="track"><div style="width:'+100*y/peak+'%"></div></div><b>'+((i===2||i===4)?pct(Math.abs(y)):fmt(y))+'</b>'
+   $('samples').append(row)
+  })
+  $('calcCSV').onclick=()=>download(name+'.csv',[head+';'+$('sampleTitle').textContent,...lines.map(r=>r.join(';'))].join('\r\n'),'text/csv')
+ }
+ $('defaults').onclick=()=>{delete tools[i].saved;selectTool(i)}
+ inputs.forEach(el=>el.oninput=update)
+ update()
+}
+tools.forEach(([name],i)=>{
+ const button=document.createElement('button')
+ button.innerHTML=icon(name)+name
+ button.onclick=()=>selectTool(i)
+ $('tools').append(button)
+})
+selectTool(0)
+openScenario()
+window.addEventListener('hashchange',()=>{selectTool(0);openScenario()})
+</script></body></html>

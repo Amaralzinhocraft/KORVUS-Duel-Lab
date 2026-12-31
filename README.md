@@ -1,44 +1,56 @@
-# KORVUS Duel Lab
+# KORVUS DevTools · Duel Lab 0.6
 
-[**Abrir o simulador**](https://amaralzinhocraft.github.io/KORVUS-Duel-Lab/) · [Primeira contribuição](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/1) · [Guia de contribuição](CONTRIBUTING.md)
+Painel de balanceamento de jogos para testar decisões de combate, progressão e economia antes de mudar o código do jogo.
 
-**Um ponto de dano faz diferença?** No duelo de Faísca contra Basalto, passar de 25 para 26 não muda a quantidade de vitórias. Passar de 26 para 27 rende 759 vitórias a mais para Faísca.
+[**Abrir o simulador**](https://korvus-devtools-lab.convivialmarmalade32.chatgpt.site/) · [GitHub](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab) · [Guia de contribuição](CONTRIBUTING.md) · [English](#english)
 
-| Dano de Faísca | Vitórias em 5.000 duelos | Taxa |
-| --- | ---: | ---: |
-| 25 | 2.874 | 57,48% |
-| 26 | 2.874 | 57,48% |
-| 27 | 3.633 | 72,66% |
+## Primeiro experimento
 
-Com 400 de vida, Basalto resiste a 15 golpes normais de 26. Com 27 de dano por golpe, o total chega a 405. Experimente os dois botões no início da página para reproduzir os resultados com a semente 42.
+Abra `index.html` diretamente no navegador. No projeto hospedado, o arquivo fica em `dist/`. Não precisa de conta no modo offline.
 
-## Onde ajudar
+1. Faísca começa com 25 de dano. Procure a barra 27 em **Impacto do dano** e selecione-a.
+2. Confira o resultado completo. O gráfico usa até 1.200 duelos por coluna. Clicar fixa a referência anterior e executa o teste com o número de simulações escolhido.
+3. Use **Testar 5 sementes** para medir a variação. Cada linha usa a quantidade de duelos selecionada. A faixa exibida é o intervalo observado nessas amostras, sem garantia estatística.
+4. Salve a configuração, baixe o CSV ou copie os atributos em Luau para um ModuleScript no Roblox Studio.
 
-- [Inverter os lados](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/1) — HTML, JavaScript e acessibilidade.
-- [Gráfico de dano](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/2) — visualização de dados.
-- [Salvar cenários em JSON](https://github.com/Amaralzinhocraft/KORVUS-Duel-Lab/issues/3) — validação e testes.
+| Dano de Faísca | Golpes sem crítico nem esquiva | Tempo para 400 de vida | Vitórias em 5.000 duelos com semente 42 |
+|---:|---:|---:|---:|
+|25|16|9,0 s|2.874 · 57,48%|
+|26|16|9,0 s|2.874 · 57,48%|
+|27|15|8,4 s|3.633 · 72,66%|
 
-## Uso offline
+## Replay do primeiro duelo
 
-Simulador de duelos para quem está ajustando personagens. Funciona offline, sem instalação. Inclui exportação de atributos em Luau para protótipos no Roblox.
-
-## Experimente
-
-1. Abra index.html no navegador e veja o resultado de 5.000 duelos entre Faísca e Basalto.
-2. Clique em **Fixar para comparar**.
-3. Altere o dano de Faísca de 25 para 27 e clique em **Simular duelos**. Compare a diferença em pontos percentuais.
-4. Baixe os cenários em CSV ou abra os atributos em Luau para copiar os valores. O CSV usa ponto e vírgula como separador e ponto decimal.
+Clique em **Ver replay** e avance golpe a golpe ou arraste a barra. Cada passo reúne os ataques que ocorreram no mesmo instante. **Final** mostra como a luta terminou. O replay usa a primeira luta da semente escolhida. O gráfico de vitórias resume todas as lutas da rodada.
 
 ## Modelo
 
-Cada ataque pode ser esquivado e tem chance de crítico com dano dobrado. Ambos começam no instante zero. Os intervalos são em milissegundos. Golpes simultâneos são resolvidos juntos, inclusive no segundo 60. Nocaute duplo ou tempo esgotado sem vencedor gera empate.
+Ambos atacam no instante zero. Os intervalos são em milissegundos. Um crítico dobra o dano. Acertos simultâneos são resolvidos juntos, inclusive no segundo 60. Nocaute duplo ou tempo esgotado sem vencedor resulta em empate. Primeiro se testa a esquiva, depois o crítico. A semente reproduz a sequência pseudoaleatória. Inverter os lados muda a ordem dos sorteios, então os números podem variar.
 
-O gerador xorshift32 usa uma semente inteira positiva de 32 bits. Repetir os parâmetros e a semente reproduz o resultado. Teste também outras sementes para conferir a variação.
+A análise de golpes ignora esquivas e críticos. As simulações ignoram posicionamento, defesa, habilidades e decisões humanas. Os personagens do exemplo são fictícios. O aplicativo não altera projetos do Roblox.
 
-Os personagens são fictícios. O modelo ignora posicionamento, habilidades e decisões humanas. O resultado serve para escolher ajustes a testar em partidas reais. O trecho Luau exporta apenas os atributos.
+## Cenários e privacidade
+
+- Até 50 cenários por navegador, armazenados localmente. Podem desaparecer ao limpar dados do navegador ou trocar de dispositivo. No modo offline o suporte a armazenamento local depende do navegador.
+- Em **Compartilhar**, baixe JSON para preservar os nomes dos dois lutadores. O link inclui somente valores numéricos e exige acesso ao site. Cole o código em **Cenários** para carregar o mesmo duelo offline.
+- JSON v1 aceita arquivos de até 16 KB com `version` igual a 1, `names` com dois textos de até 22 caracteres e `values` com doze inteiros. Ordem por lado A e depois B — vida, dano, intervalo em ms, crítico em %, esquiva em %. Os últimos dois são simulações e semente.
+- CSV usa ponto e vírgula e ponto decimal. A exportação Luau contém apenas os atributos numéricos.
+
+## Outras ferramentas
+
+| Aba | Resultado | Hipótese |
+|---|---|---|
+|Economia|Partidas, minutos e saldo após a compra|Recompensa fixa, saldo sem gastos intermediários|
+|Loot|Chance de pelo menos um item e tentativas até 90%|Sorteios independentes com chance constante|
+|XP|Experiência acumulada e missões até o nível desejado|Custo cresce em passos fixos a partir do nível 1|
+|Ranking|Elo dos dois lados na vitória, derrota ou empate|Mesma constante K para ambos, sem piso|
+
+As barras e o CSV dessas abas representam exemplos ao redor dos parâmetros escolhidos.
 
 ## Desenvolvimento
 
-Execute `node test.cjs` com Node.js 20 ou superior. Sem dependências externas. O motor fica no bloco engine de index.html.
+Use Node.js 20 ou superior. Rode `node test.cjs` para os cálculos, sem dependências. Para testar a interface em DOM simulado, instale `npm install --no-save --no-package-lock jsdom@26` e rode `node ui.test.cjs`. Esse teste não verifica a renderização visual.
 
-Licença MIT.
+## English
+
+Offline, Brazilian Portuguese game balance toolkit. Open the HTML file directly. Compare seeded duels, inspect damage thresholds, swap fighters, save presets, transfer JSON scenarios and export CSV or Luau. Other tabs cover store pacing, loot probability, XP and Elo. Run `node test.cjs` for the dependency-free regression suite. For optional DOM tests, install jsdom 26 and run `node ui.test.cjs`. See [contribution guide](CONTRIBUTING.md). MIT license.
